@@ -1,0 +1,357 @@
+# ============================================================================
+# ACNA / SHIFTR — parameter manifest (single source of truth for codegen)
+# ----------------------------------------------------------------------------
+# Expands to 882 AudioProcessorParameters:
+#   globals 15 + sidechain 19 + lanes 88 + layer common 56
+#   + module params 640 + mod slot depths 64
+#
+# `tools/paramgen` expands {index} / {layer} placeholders and emits:
+#   ParamIDs.h · ParamLayout.cpp · ParamMeta.h · ParamNames.h
+#
+# Regenerating must produce zero diff in CI.
+# ============================================================================
+format: acna.shiptr.params
+version: 1
+
+# ---------------------------------------------------------------------------
+# Shared enumerations (referenced by anchor to avoid divergence)
+# ---------------------------------------------------------------------------
+enums:
+  grid: &grid
+    - {value: 0,  label: "1/1"}
+    - {value: 1,  label: "1/2"}
+    - {value: 2,  label: "1/4"}
+    - {value: 3,  label: "1/8"}
+    - {value: 4,  label: "1/16"}
+    - {value: 5,  label: "1/32"}
+    - {value: 6,  label: "1/4."}
+    - {value: 7,  label: "1/8."}
+    - {value: 8,  label: "1/16."}
+    - {value: 9,  label: "1/4T"}
+    - {value: 10, label: "1/8T"}
+    - {value: 11, label: "1/16T"}
+    - {value: 12, label: "1/32T"}
+
+  slope: &slope
+    - {value: 0, label: "12 dB"}
+    - {value: 1, label: "24 dB"}
+    - {value: 2, label: "48 dB"}
+
+  moduleType: &moduleType
+    - {value: 0,  label: "Empty"}
+    - {value: 1,  label: "Volume"}
+    - {value: 2,  label: "Filter"}
+    - {value: 3,  label: "Distortion"}
+    - {value: 4,  label: "Phaser"}
+    - {value: 5,  label: "Flanger"}
+    - {value: 6,  label: "Chorus"}
+    - {value: 7,  label: "Delay"}
+    - {value: 8,  label: "Reverb"}
+    - {value: 9,  label: "Resonator"}
+    - {value: 10, label: "Particle"}
+    - {value: 11, label: "Pitch"}
+    - {value: 12, label: "Pan"}
+
+  direction: &direction
+    - {value: 0, label: "Forward"}
+    - {value: 1, label: "Reverse"}
+    - {value: 2, label: "Ping-Pong"}
+    - {value: 3, label: "Random"}
+
+  retrigger: &retrigger
+    - {value: 0, label: "Transport"}
+    - {value: 1, label: "Note"}
+    - {value: 2, label: "Sidechain"}
+    - {value: 3, label: "Manual"}
+    - {value: 4, label: "Free"}
+
+  polarity: &polarity
+    - {value: 0, label: "Unipolar"}
+    - {value: 1, label: "Bipolar"}
+
+  curve: &curve
+    - {value: 0, label: "Linear"}
+    - {value: 1, label: "Exponential"}
+    - {value: 2, label: "S-Curve"}
+    - {value: 3, label: "Logarithmic"}
+
+# ---------------------------------------------------------------------------
+# Global parameters — 15
+# ---------------------------------------------------------------------------
+globals:
+  - {id: g_mix,        name: "Master Mix",   type: float, min: 0,    max: 100,   default: 100,  unit: "%",     skew: linear, automatable: true,  modulatable: false}
+  - {id: g_output,     name: "Output",       type: float, min: -24,  max: 24,    default: 0,    unit: "dB",    skew: linear, automatable: true,  modulatable: false}
+  - {id: g_bypass,     name: "Bypass",       type: bool,  default: false,         automatable: true,  modulatable: false}
+  - {id: g_tempoSource,name: "Tempo Source", type: choice, default: 0, choices: [{value: 0, label: "Host"}, {value: 1, label: "Manual"}], automatable: false, modulatable: false}
+  - {id: g_bpm,        name: "BPM",          type: float, min: 20,   max: 300,   default: 120,  unit: "BPM",   skew: linear, automatable: true,  modulatable: false}
+  - {id: g_timeSigNum, name: "Time Sig Num", type: int,   min: 1,    max: 16,    default: 4,    automatable: false, modulatable: false}
+  - {id: g_timeSigDen, name: "Time Sig Den", type: choice, default: 2, choices: [{value:0,label:"1"},{value:1,label:"2"},{value:2,label:"4"},{value:3,label:"8"},{value:4,label:"16"}], automatable: false, modulatable: false}
+  - {id: g_quality,    name: "Quality",      type: choice, default: 1, choices: [{value: 0, label: "Eco"}, {value: 1, label: "Normal"}, {value: 2, label: "High"}], automatable: false, modulatable: false}
+  - {id: g_shapeMode,  name: "Editor Mode",  type: choice, default: 0, choices: [{value: 0, label: "Shape"}, {value: 1, label: "Follow"}], automatable: false, modulatable: false}
+  - {id: g_snapX,      name: "Snap X",       type: choice, default: 3, choices: [{value:0,label:"Off"},{value:1,label:"1/64"},{value:2,label:"1/32"},{value:3,label:"1/16"},{value:4,label:"1/8"},{value:5,label:"1/4"},{value:6,label:"1/2"}], automatable: false, modulatable: false}
+  - {id: g_snapY,      name: "Snap Y",       type: choice, default: 2, choices: [{value:0,label:"Off"},{value:1,label:"0.05"},{value:2,label:"0.10"},{value:3,label:"0.25"}], automatable: false, modulatable: false}
+  - {id: g_macro1,     name: "Macro 1",      type: float, min: 0, max: 1, default: 0, skew: linear, automatable: true, modulatable: true}
+  - {id: g_macro2,     name: "Macro 2",      type: float, min: 0, max: 1, default: 0, skew: linear, automatable: true, modulatable: true}
+  - {id: g_macro3,     name: "Macro 3",      type: float, min: 0, max: 1, default: 0, skew: linear, automatable: true, modulatable: true}
+  - {id: g_macro4,     name: "Macro 4",      type: float, min: 0, max: 1, default: 0, skew: linear, automatable: true, modulatable: true}
+
+# ---------------------------------------------------------------------------
+# Sidechain — 19
+# ---------------------------------------------------------------------------
+sidechain:
+  - {id: sc_source,      name: "Source",      type: choice, default: 0, choices: [{value:0,label:"External"},{value:1,label:"Self"}], automatable: false}
+  - {id: sc_listen,      name: "Listen",      type: bool, default: false, automatable: false, transient: true}
+  - {id: sc_inputGain,   name: "Input Gain",  type: float, min: -24, max: 24,  default: 0,  unit: "dB", automatable: true}
+  - {id: sc_hpFreq,      name: "HP Freq",     type: float, min: 20,  max: 500, default: 20, unit: "Hz", skew: log, automatable: true}
+  - {id: sc_hpSlope,     name: "HP Slope",    type: choice, default: 1, choices: *slope, automatable: true}
+  - {id: sc_band,        name: "Band Select", type: choice, default: 0, choices: [{value:0,label:"Broadband"},{value:1,label:"Low"},{value:2,label:"Mid"},{value:3,label:"High"}], automatable: true}
+  - {id: sc_lowOn,       name: "Low Band",    type: bool, default: false, automatable: true}
+  - {id: sc_lowGain,     name: "Low Gain",    type: float, min: -24, max: 24, default: 0, unit: "dB", automatable: true}
+  - {id: sc_midOn,       name: "Mid Band",    type: bool, default: false, automatable: true}
+  - {id: sc_midGain,     name: "Mid Gain",    type: float, min: -24, max: 24, default: 0, unit: "dB", automatable: true}
+  - {id: sc_highOn,      name: "High Band",   type: bool, default: false, automatable: true}
+  - {id: sc_highGain,    name: "High Gain",   type: float, min: -24, max: 24, default: 0, unit: "dB", automatable: true}
+  - {id: sc_trigger,     name: "Trigger",     type: choice, default: 0, choices: [{value:0,label:"Peak"},{value:1,label:"Transient"},{value:2,label:"Gate"},{value:3,label:"Follow"}], automatable: true}
+  - {id: sc_sensitivity, name: "Sensitivity", type: float, min: -24, max: 24, default: 0, unit: "dB", automatable: true}
+  - {id: sc_threshold,   name: "Threshold",   type: float, min: -60, max: 0,  default: -30, unit: "dBFS", automatable: true}
+  - {id: sc_attack,      name: "Attack",      type: float, min: 0.1, max: 100, default: 1, unit: "ms", skew: log, automatable: true}
+  - {id: sc_release,     name: "Release",     type: float, min: 1,   max: 2000, default: 120, unit: "ms", skew: log, automatable: true}
+  - {id: sc_hysteresis,  name: "Hysteresis",  type: float, min: 0,   max: 6,    default: 3, unit: "dB", automatable: true}
+  - {id: sc_refractory,  name: "Refractory",  type: float, min: 20,  max: 500,  default: 40, unit: "ms", automatable: true}
+
+# ---------------------------------------------------------------------------
+# Lanes — 11 params x 8 lanes = 88
+# id pattern: ml{index}_{suffix}
+# ---------------------------------------------------------------------------
+lanes:
+  count: 8
+  idPattern: "ml{index}_{suffix}"
+  params:
+    - {suffix: enabled,   name: "Lane On",   type: bool,  default: false, automatable: true}   # lane 1 defaults on; see defaults.lane1On
+    - {suffix: steps,     name: "Steps",     type: int,   min: 1,    max: 32,  default: 16,  automatable: true}
+    - {suffix: grid,      name: "Grid",      type: choice, default: 4, choices: *grid, automatable: true}
+    - {suffix: rate,      name: "Rate",      type: float, min: 0.25, max: 4,   default: 1,   skew: linear, automatable: true}
+    - {suffix: swing,     name: "Swing",     type: float, min: 0,    max: 100, default: 0,   unit: "%", automatable: true}
+    - {suffix: direction, name: "Direction", type: choice, default: 0, choices: *direction, automatable: true}
+    - {suffix: retrigger, name: "Retrigger", type: choice, default: 0, choices: *retrigger, automatable: true}
+    - {suffix: smooth,    name: "Smoothing", type: float, min: 0,    max: 200, default: 5,   unit: "ms", skew: log, automatable: true}
+    - {suffix: polarity,  name: "Polarity",  type: choice, default: 0, choices: *polarity, automatable: true}
+    - {suffix: phase,     name: "Phase",     type: float, min: 0,    max: 360, default: 0,   unit: "deg", automatable: true}
+    - {suffix: level,     name: "Lane Level",type: float, min: 0,    max: 100, default: 100, unit: "%", automatable: true}
+
+# ---------------------------------------------------------------------------
+# Layer common — 7 params x 8 layers = 56
+# id pattern: l{index}_{suffix}
+# ---------------------------------------------------------------------------
+layers:
+  count: 8
+  idPattern: "l{index}_{suffix}"
+  common:
+    - {suffix: type,        name: "Module",       type: choice, default: 0, choices: *moduleType, automatable: false, reason: "type switch must not occur inside an automation ramp"}
+    - {suffix: enabled,     name: "Layer On",     type: bool,  default: true,  automatable: true}
+    - {suffix: mix,         name: "Mix",          type: float, min: 0, max: 100, default: 100, unit: "%", automatable: true}
+    - {suffix: gain,        name: "Gain",         type: float, min: -24, max: 12, default: 0,  unit: "dB", automatable: true}
+    - {suffix: pan,         name: "Pan",          type: float, min: -100, max: 100, default: 0, automatable: true}
+    - {suffix: width,       name: "Width",        type: float, min: 0, max: 200, default: 100, unit: "%", automatable: true}
+    - {suffix: phaseInvert, name: "Phase Invert", type: bool,  default: false, automatable: true}
+
+  # -------------------------------------------------------------------------
+  # Module parameter templates — 80 per layer x 8 layers = 640
+  # id pattern: l{index}_{prefix}_{suffix}
+  # -------------------------------------------------------------------------
+  modules:
+    volume:
+      prefix: vol
+      name: Volume
+      params:
+        - {suffix: mode,      name: "Mode",       type: choice, default: 0, choices: [{value:0,label:"Duck"},{value:1,label:"Gate"},{value:2,label:"Expand"},{value:3,label:"Trim"}], automatable: true}
+        - {suffix: depth,     name: "Depth",      type: float, min: 0, max: 60,  default: 24, unit: "dB", automatable: true, modulatable: true}
+        - {suffix: floor,     name: "Floor",      type: float, min: -60, max: 0, default: -60, unit: "dB", automatable: true, modulatable: true}
+        - {suffix: curve,     name: "Curve",      type: choice, default: 1, choices: *curve, automatable: true}
+        - {suffix: smooth,    name: "Smoothing",  type: float, min: 0.5, max: 100, default: 10, unit: "ms", skew: log, automatable: true}
+        - {suffix: panFollow, name: "Pan Follow", type: float, min: 0, max: 100, default: 0, unit: "%", automatable: true, modulatable: true}
+
+    filter:
+      prefix: flt
+      name: Filter
+      params:
+        - {suffix: type,     name: "Type",      type: choice, default: 0, choices: [{value:0,label:"Lowpass"},{value:1,label:"Highpass"},{value:2,label:"Bandpass"},{value:3,label:"Notch"},{value:4,label:"Peak"}], automatable: true}
+        - {suffix: slope,    name: "Slope",     type: choice, default: 1, choices: *slope, automatable: true}
+        - {suffix: cutoff,   name: "Cutoff",    type: float, min: 20, max: 20000, default: 1000, unit: "Hz", skew: log, automatable: true, modulatable: true, modUnit: semitones}
+        - {suffix: res,      name: "Resonance", type: float, min: 0, max: 100, default: 20, unit: "%", automatable: true, modulatable: true}
+        - {suffix: drive,    name: "Drive",     type: float, min: 0, max: 24, default: 0, unit: "dB", automatable: true, modulatable: true}
+        - {suffix: keytrack, name: "Keytrack",  type: float, min: -100, max: 100, default: 0, unit: "%", automatable: true}
+
+    distortion:
+      prefix: dst
+      name: Distortion
+      params:
+        - {suffix: mode,       name: "Mode",       type: choice, default: 0, choices: [{value:0,label:"Soft"},{value:1,label:"Tube"},{value:2,label:"Fuzz"},{value:3,label:"Fold"},{value:4,label:"Rectify"},{value:5,label:"Crush"}], automatable: true}
+        - {suffix: drive,      name: "Drive",      type: float, min: 0, max: 48, default: 12, unit: "dB", automatable: true, modulatable: true}
+        - {suffix: bias,       name: "Bias",       type: float, min: -1, max: 1, default: 0, automatable: true, modulatable: true}
+        - {suffix: tone,       name: "Tone",       type: float, min: 0, max: 100, default: 50, unit: "%", automatable: true, modulatable: true}
+        - {suffix: bits,       name: "Bits",       type: int,   min: 1, max: 16, default: 16, automatable: true, modulatable: true}
+        - {suffix: downsample, name: "Downsample", type: int,   min: 1, max: 64, default: 1, automatable: true}
+        - {suffix: outTrim,    name: "Output Trim",type: float, min: -24, max: 0, default: 0, unit: "dB", automatable: true}
+
+    phaser:
+      prefix: phs
+      name: Phaser
+      params:
+        - {suffix: stages,   name: "Stages",   type: choice, default: 2, choices: [{value:0,label:"2"},{value:1,label:"4"},{value:2,label:"6"},{value:3,label:"8"},{value:4,label:"12"}], automatable: true}
+        - {suffix: center,   name: "Center",   type: float, min: 100, max: 8000, default: 700, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: depth,    name: "Depth",    type: float, min: 0, max: 100, default: 60, unit: "%", automatable: true, modulatable: true}
+        - {suffix: feedback, name: "Feedback", type: float, min: -95, max: 95, default: 40, unit: "%", automatable: true, modulatable: true}
+        - {suffix: rate,     name: "Rate",     type: float, min: 0.01, max: 20, default: 0.2, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: spread,   name: "Spread",   type: float, min: 0, max: 180, default: 0, unit: "deg", automatable: true}
+
+    flanger:
+      prefix: flg
+      name: Flanger
+      params:
+        - {suffix: delay,       name: "Delay",        type: float, min: 0.05, max: 20, default: 2, unit: "ms", skew: log, automatable: true, modulatable: true}
+        - {suffix: depth,       name: "Depth",        type: float, min: 0, max: 100, default: 50, unit: "%", automatable: true, modulatable: true}
+        - {suffix: feedback,    name: "Feedback",     type: float, min: -95, max: 95, default: 45, unit: "%", automatable: true, modulatable: true}
+        - {suffix: rate,        name: "Rate",         type: float, min: 0.01, max: 10, default: 0.1, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: spread,      name: "Spread",       type: float, min: 0, max: 180, default: 90, unit: "deg", automatable: true}
+        - {suffix: throughZero, name: "Through Zero", type: bool, default: false, automatable: true}
+
+    chorus:
+      prefix: cho
+      name: Chorus
+      params:
+        - {suffix: voices, name: "Voices", type: int,   min: 1, max: 4, default: 3, automatable: true}
+        - {suffix: delay,  name: "Delay",  type: float, min: 5, max: 40, default: 18, unit: "ms", automatable: true, modulatable: true}
+        - {suffix: depth,  name: "Depth",  type: float, min: 0, max: 100, default: 35, unit: "%", automatable: true, modulatable: true}
+        - {suffix: rate,   name: "Rate",   type: float, min: 0.01, max: 8, default: 0.35, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: spread, name: "Spread", type: float, min: 0, max: 180, default: 120, unit: "deg", automatable: true}
+        - {suffix: width,  name: "Width",  type: float, min: 0, max: 200, default: 100, unit: "%", automatable: true, modulatable: true}
+
+    delay:
+      prefix: dly
+      name: Delay
+      params:
+        - {suffix: sync,      name: "Sync",      type: bool, default: true, automatable: true}
+        - {suffix: division,  name: "Division",  type: choice, default: 3, choices: *grid, automatable: true}
+        - {suffix: time,      name: "Time",      type: float, min: 1, max: 2000, default: 350, unit: "ms", skew: log, automatable: true, modulatable: true, modSkew: log}
+        - {suffix: feedback,  name: "Feedback",  type: float, min: 0, max: 95, default: 35, unit: "%", automatable: true, modulatable: true}
+        - {suffix: pingpong,  name: "Ping-Pong", type: float, min: 0, max: 100, default: 0, unit: "%", automatable: true, modulatable: true}
+        - {suffix: lowCut,    name: "Low Cut",   type: float, min: 20, max: 1000, default: 80, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: highCut,   name: "High Cut",  type: float, min: 500, max: 20000, default: 8000, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: diffusion, name: "Diffusion", type: float, min: 0, max: 100, default: 0, unit: "%", automatable: true}
+        - {suffix: modDepth,  name: "Mod Depth", type: float, min: 0, max: 100, default: 15, unit: "%", automatable: true}
+        - {suffix: modRate,   name: "Mod Rate",  type: float, min: 0.05, max: 2, default: 0.11, unit: "Hz", skew: log, automatable: true}
+
+    reverb:
+      prefix: rev
+      name: Reverb
+      params:
+        - {suffix: algorithm,  name: "Algorithm",  type: choice, default: 3, choices: [{value:0,label:"FDN"},{value:1,label:"Room"},{value:2,label:"Plate"},{value:3,label:"Hall"}], automatable: true}
+        - {suffix: size,       name: "Size",       type: float, min: 0, max: 100, default: 55, unit: "%", automatable: true, modulatable: true}
+        - {suffix: decay,      name: "Decay",      type: float, min: 0.2, max: 20, default: 2.5, unit: "s", skew: log, automatable: true, modulatable: true}
+        - {suffix: predelay,   name: "Pre-Delay",  type: float, min: 0, max: 200, default: 20, unit: "ms", automatable: true}
+        - {suffix: damping,    name: "Damping",    type: float, min: 0, max: 100, default: 45, unit: "%", automatable: true, modulatable: true}
+        - {suffix: diffusion,  name: "Diffusion",  type: float, min: 0, max: 100, default: 60, unit: "%", automatable: true, modulatable: true}
+        - {suffix: lowCut,     name: "Low Cut",    type: float, min: 20, max: 1000, default: 100, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: highCut,    name: "High Cut",   type: float, min: 1000, max: 20000, default: 12000, unit: "Hz", skew: log, automatable: true, modulatable: true}
+        - {suffix: width,      name: "Width",      type: float, min: 0, max: 200, default: 100, unit: "%", automatable: true}
+        - {suffix: modulation, name: "Modulation", type: float, min: 0, max: 100, default: 30, unit: "%", automatable: true}
+
+    resonator:
+      prefix: res
+      name: Resonator
+      params:
+        - {suffix: root,        name: "Root",        type: int,   min: 0, max: 127, default: 48, unit: "note", automatable: true, modulatable: true, modUnit: semitones}
+        - {suffix: chord,       name: "Chord",       type: choice, default: 1, choices: [{value:0,label:"Single"},{value:1,label:"Fifth"},{value:2,label:"Octave"},{value:3,label:"Power"},{value:4,label:"Minor 7"},{value:5,label:"Major 7"},{value:6,label:"Custom"}], automatable: true}
+        - {suffix: voices,      name: "Voices",      type: int,   min: 1, max: 8, default: 4, automatable: true}
+        - {suffix: decay,       name: "Decay",       type: float, min: 10, max: 2000, default: 400, unit: "ms", skew: log, automatable: true, modulatable: true}
+        - {suffix: brightness,  name: "Brightness",  type: float, min: 0, max: 100, default: 60, unit: "%", automatable: true, modulatable: true}
+        - {suffix: inharmonic,  name: "Inharmonic",  type: float, min: 0, max: 100, default: 0, unit: "%", automatable: true, modulatable: true}
+        - {suffix: spread,      name: "Spread",      type: float, min: 0, max: 100, default: 50, unit: "%", automatable: true}
+        - {suffix: keytrack,    name: "Keytrack",    type: float, min: -100, max: 100, default: 100, unit: "%", automatable: true}
+
+    particle:
+      prefix: prt
+      name: Particle
+      params:
+        - {suffix: size,        name: "Size",        type: float, min: 5, max: 500, default: 80, unit: "ms", skew: log, automatable: true, modulatable: true}
+        - {suffix: density,     name: "Density",     type: float, min: 1, max: 100, default: 25, unit: "g/s", skew: log, automatable: true, modulatable: true}
+        - {suffix: pitch,       name: "Pitch",       type: float, min: -24, max: 24, default: 0, unit: "st", automatable: true, modulatable: true}
+        - {suffix: spray,       name: "Spray",       type: float, min: 0, max: 100, default: 20, unit: "%", automatable: true, modulatable: true}
+        - {suffix: pitchJitter, name: "Pitch Jitter",type: float, min: 0, max: 100, default: 10, unit: "%", automatable: true}
+        - {suffix: reverse,     name: "Reverse",     type: float, min: 0, max: 100, default: 0, unit: "%", automatable: true, modulatable: true}
+        - {suffix: window,      name: "Window",      type: choice, default: 0, choices: [{value:0,label:"Hann"},{value:1,label:"Tukey"},{value:2,label:"Expo"}], automatable: true}
+        - {suffix: feedback,    name: "Feedback",    type: float, min: 0, max: 90, default: 0, unit: "%", automatable: true}
+
+    pitch:
+      prefix: ptc
+      name: Pitch
+      params:
+        - {suffix: semitones, name: "Semitones", type: float, min: -24, max: 24, default: 0, unit: "st", automatable: true, modulatable: true}
+        - {suffix: window,    name: "Window",    type: float, min: 10, max: 200, default: 40, unit: "ms", skew: log, automatable: true, modulatable: true}
+        - {suffix: formant,   name: "Formant",   type: float, min: 0, max: 100, default: 0, unit: "%", automatable: true}
+
+    pan:
+      prefix: pan
+      name: Pan
+      params:
+        - {suffix: position, name: "Position", type: float, min: -100, max: 100, default: 0, automatable: true, modulatable: true}
+        - {suffix: depth,    name: "Depth",    type: float, min: 0, max: 100, default: 100, unit: "%", automatable: true, modulatable: true}
+        - {suffix: law,      name: "Law",      type: choice, default: 1, choices: [{value:0,label:"Linear"},{value:1,label:"Constant Power"}], automatable: true}
+        - {suffix: invert,   name: "Invert",   type: bool, default: false, automatable: true}
+
+  # -------------------------------------------------------------------------
+  # Mod slots — 1 automatable param x 8 slots x 8 layers = 64
+  # source / destination / curve / enabled are state only (not parameters)
+  # -------------------------------------------------------------------------
+  modSlots:
+    count: 8
+    idPattern: "slot{layer}_{index}_depth"
+    params:
+      - {suffix: depth, name: "Mod Depth", type: float, min: -100, max: 100, default: 0, unit: "%", automatable: true, smoothingMs: 50}
+
+# ---------------------------------------------------------------------------
+# Non-parameter state (serialised, not hosted)
+# ---------------------------------------------------------------------------
+stateOnly:
+  - shapes            # 64 shapes x up to 64 nodes
+  - laneSteps         # per lane: shapeIndex, enabled, level, probability, ratchet, nudge (x32)
+  - modSlotWiring     # source, destination, curve, enabled, offset
+  - layerOrder
+  - uiState
+
+# ---------------------------------------------------------------------------
+# Defaults that cannot be expressed per-parameter
+# ---------------------------------------------------------------------------
+defaults:
+  lane1On: true
+  layer1: {type: volume, params: {vol_mode: 0, vol_depth: 24, vol_smooth: 10}}
+  layer2: {type: filter, params: {flt_type: 0, flt_slope: 1, flt_cutoff: 1000, flt_res: 20}}
+  defaultShape:
+    name: "Ramp"
+    nodes:
+      - {x: 0.0, y: 0.0, type: linear, tension: 0}
+      - {x: 1.0, y: 1.0, type: linear, tension: 0}
+
+# ---------------------------------------------------------------------------
+# Modulation sources (matrix)
+# ---------------------------------------------------------------------------
+sources:
+  - {id: 0,  name: "Lane 1",        kind: lane}
+  - {id: 1,  name: "Lane 2",        kind: lane}
+  - {id: 2,  name: "Lane 3",        kind: lane}
+  - {id: 3,  name: "Lane 4",        kind: lane}
+  - {id: 4,  name: "Lane 5",        kind: lane}
+  - {id: 5,  name: "Lane 6",        kind: lane}
+  - {id: 6,  name: "Lane 7",        kind: lane}
+  - {id: 7,  name: "Lane 8",        kind: lane}
+  - {id: 8,  name: "Sidechain",     kind: sidechain}
+  - {id: 9,  name: "SC Low",        kind: sidechain}
+  - {id: 10, name: "SC Mid",        kind: sidechain}
+  - {id: 11, name: "SC High",       kind: sidechain}
+  - {id: 12, name: "Velocity",      kind: midi}
+  - {id: 13, name: "Mod Wheel",     kind: midi}
+  - {id: 14, name: "Macro 1",       kind: macro}
+  - {id: 15, name: "Macro 2",       kind: macro}
+  - {id: 16, name: "Macro 3",       kind: macro}
+  - {id: 17, name: "Macro 4",       kind: macro}
