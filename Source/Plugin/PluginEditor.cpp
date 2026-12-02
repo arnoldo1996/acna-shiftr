@@ -1,4 +1,4 @@
-#include "Plugin/PluginEditor.h"
+﻿#include "Plugin/PluginEditor.h"
 #include "Plugin/PluginProcessor.h"
 
 using namespace shiftr;
@@ -78,6 +78,14 @@ ShiftrEditor::~ShiftrEditor()
 void ShiftrEditor::paint (juce::Graphics& g)
 {
     g.fillAll (theme::bg);
+
+    if (acna::brandtheme::palette().technical)
+    {
+        auto tech = getLocalBounds().toFloat();
+        acna::brandtheme::drawTechnicalGrid (g, tech, theme::line, 28.0f, 0.28f);
+        acna::brandtheme::drawCalibrationMarks (g, tech.removeFromBottom (22.0f),
+                                                theme::textOff, 32, 0.6f);
+    }
 
     auto b = getLocalBounds().toFloat();
     juce::ColourGradient wash (theme::panelAlt.withAlpha (0.55f),
@@ -262,6 +270,14 @@ void ShiftrEditor::redo()
 //==============================================================================
 bool ShiftrEditor::keyPressed (const juce::KeyPress& key)
 {
+    if (acna::brandtheme::handleThemeKey (key))
+    {
+        lnf.refreshColours();
+        sendLookAndFeelChange();
+        repaint();
+        return true;
+    }
+
     const auto mods = key.getModifiers();
 
     if (key.getKeyCode() == juce::KeyPress::escapeKey && browser.isVisible())
@@ -342,3 +358,4 @@ void ShiftrEditor::timerCallback()
 
     layerRail.repaint();
 }
+

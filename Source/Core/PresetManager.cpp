@@ -1,6 +1,8 @@
 #include "Core/PresetManager.h"
 #include "Plugin/PluginProcessor.h"
 
+#include "AcnaUserPaths.h"
+
 namespace shiftr
 {
 
@@ -11,8 +13,7 @@ PresetManager::PresetManager (ShiftrProcessor& p) : proc (p)
 
 juce::File PresetManager::presetDirectory()
 {
-    return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
-             .getChildFile ("ACNA").getChildFile ("SHIFTR").getChildFile ("Presets");
+    return acna::userpaths::presets ("SHIFTR");
 }
 
 void PresetManager::rescan()

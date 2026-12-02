@@ -49,12 +49,14 @@ target_link_libraries(SHIFTR_DSP
 # Plugin
 # ---------------------------------------------------------------------------
 juce_add_plugin(SHIFTR
-    COMPANY_NAME "ACNA AUDIO"
-    BUNDLE_ID "audio.acna.shiptr"
+    COMPANY_NAME "ACNA Audio"
+    BUNDLE_ID "audio.acna.shiftr"
     PLUGIN_MANUFACTURER_CODE Acna
-    PLUGIN_CODE Shp1
+    PLUGIN_CODE AcSh
     FORMATS VST3 Standalone
     PRODUCT_NAME "ACNA SHIFTR"
+    PLUGIN_CATEGORY "Fx"
+    VST3_CATEGORIES "Fx"
     DESCRIPTION "Motion-shaping multi-effects processor"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT TRUE
@@ -62,7 +64,9 @@ juce_add_plugin(SHIFTR
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE
-)
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Assets/acna-icon.png"
+    ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/Assets/acna-icon.png"
+    )
 
 target_sources(SHIFTR PRIVATE
     Source/Plugin/PluginProcessor.cpp

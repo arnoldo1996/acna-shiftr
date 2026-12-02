@@ -17,7 +17,7 @@ install.
 | What | Where |
 |------|-------|
 | VST3 plugin | `C:\Program Files\Common Files\VST3\ACNA SHIFTR.vst3` |
-| Standalone | `C:\Program Files\ACNA AUDIO\ACNA SHIFTR\` |
+| Standalone | `C:\Program Files\ACNA Audio\ACNA SHIFTR\` |
 | Start menu shortcuts | ACNA AUDIO → ACNA SHIFTR |
 
 The installer needs administrator rights because the VST3 folder is shared.
@@ -167,7 +167,7 @@ Lanes set to `Sidechain` retrigger on detected events, sample-accurately.
 ## 9. Presets
 
 - **Factory**: 18 patches across 8 categories.
-- **User**: saved as `.shiftr` in `%APPDATA%\ACNA\SHIFTR\Presets\`.
+- **User**: saved as `.shiftr` in `Documents\ACNA Audio\SHIFTR\Presets`.
 - **Library**: click the preset name; search, filter by category, double-click to load.
 - **Save**: type a name in the library footer and press SAVE.
 - **Delete**: select a user preset and press DELETE.
@@ -202,4 +202,4 @@ Presets store the entire processing state, including curves, steps, routing and 
 ## 12. Uninstall
 
 Windows Settings → Apps → **ACNA SHIFTR** → Uninstall, or the Start menu shortcut. This removes the
-VST3, the standalone and the shortcuts. User presets in `%APPDATA%\ACNA\SHIFTR` are kept.
+VST3, the standalone and the shortcuts. User presets in `Documents\ACNA Audio\SHIFTR` are kept.

@@ -1,42 +1,73 @@
-#pragma once
+﻿#pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+
+#include "AcnaBrandTheme.h"
 
 namespace shiftr::theme
 {
 
 // ---------------------------------------------------------------------------
-// ACNA SHIFTR 0.4 "Motion Console" palette
-// Deep pine ink, acid lime primary, aqua secondary. Deliberately distinct from
-// the graphite/amber look the product shipped with.
+// ACNA SHIFTR palette. Copper is the parent accent; oxidised teal is the
+// product secondary. Background, surface and type follow Brand System V1 and
+// switch between Light, Dark and Technical.
 // ---------------------------------------------------------------------------
-inline const juce::Colour bg          { 0xff07110f };
-inline const juce::Colour panel       { 0xff0d1a17 };
-inline const juce::Colour panelAlt    { 0xff142622 };
-inline const juce::Colour inset       { 0xff040b09 };
-inline const juce::Colour line        { 0xff213a34 };
-inline const juce::Colour lineStrong  { 0xff36584d };
-inline const juce::Colour text        { 0xffe9f5ee };
-inline const juce::Colour textDim     { 0xff91aaa0 };
-inline const juce::Colour textOff     { 0xff50665d };
-inline const juce::Colour ink         { 0xff06110c };
+inline juce::Colour bg          { acna::brandtheme::palette().background };
+inline juce::Colour panel       { acna::brandtheme::palette().surface };
+inline juce::Colour panelAlt    { acna::brandtheme::palette().surfaceAlt };
+inline juce::Colour inset       { acna::brandtheme::palette().inset };
+inline juce::Colour line        { acna::brandtheme::palette().border };
+inline juce::Colour lineStrong  { acna::brandtheme::palette().borderStrong };
+inline juce::Colour text        { acna::brandtheme::palette().text };
+inline juce::Colour textDim     { acna::brandtheme::palette().textMuted };
+inline juce::Colour textOff     { acna::brandtheme::palette().textFaint };
+inline juce::Colour ink         { acna::brandtheme::palette().ink };
 
 // Mutable accent: the user can switch palettes at runtime.
-inline juce::Colour accent     { 0xffc7f24e };
-inline juce::Colour accentDim  { 0xff78972d };
-inline juce::Colour accentSoft { 0xffe4ff9d };
-inline const juce::Colour mod  { 0xff4fe0c0 };   // modulation / playhead secondary
+inline juce::Colour accent     { acna::brandtheme::palette().accent };
+inline juce::Colour accentDim  { acna::brandtheme::palette().accentDim };
+inline juce::Colour accentSoft { acna::brandtheme::palette().accentSoft };
+inline juce::Colour mod        { acna::brandtheme::palette().secondary };   // modulation / playhead secondary
 
-inline const juce::Colour ok          { 0xff5ce38a };
-inline const juce::Colour warn        { 0xfff2c14e };
-inline const juce::Colour danger      { 0xffff5c6c };
+inline juce::Colour ok     { acna::brandtheme::palette().success };
+inline juce::Colour warn   { acna::brandtheme::palette().warning };
+inline juce::Colour danger { acna::brandtheme::palette().danger };
+
+inline void refreshBrandPalette()
+{
+    const auto& p = acna::brandtheme::palette();
+    bg = p.background;
+    panel = p.surface;
+    panelAlt = p.surfaceAlt;
+    inset = p.inset;
+    line = p.border;
+    lineStrong = p.borderStrong;
+    text = p.text;
+    textDim = p.textMuted;
+    textOff = p.textFaint;
+    ink = p.ink;
+    mod = p.secondary;
+    ok = p.success;
+    warn = p.warning;
+    danger = p.danger;
+}
+
+inline struct BrandThemeInit
+{
+    BrandThemeInit()
+    {
+        acna::brandtheme::initProduct (acna::brandtheme::Product::Shiftr);
+        refreshBrandPalette();
+        acna::brandtheme::addListener ([] { refreshBrandPalette(); });
+    }
+} brandThemeInit;
 
 struct AccentChoice { const char* name; juce::uint32 rgb; };
 
 inline const AccentChoice kAccents[] = {
+    { "Copper", 0xffa3501e },
+    { "Teal",   0xff2e7d74 },
     { "Lime",   0xffc7f24e },
-    { "Aqua",   0xff4fe0c0 },
-    { "Mint",   0xff5ce38a },
     { "Violet", 0xffb48cff },
     { "Ice",    0xff8fc7ff },
     { "Rose",   0xffff7aa8 },
@@ -100,6 +131,9 @@ class ShiftrLnf : public juce::LookAndFeel_V4
 public:
     ShiftrLnf();
 
+    /** Re-apply the mutable Brand System palette after a theme/accent change. */
+    void refreshColours();
+
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour& background,
                                bool highlighted, bool down) override;
     void drawComboBox (juce::Graphics&, int width, int height, bool isButtonDown,
@@ -111,3 +145,4 @@ public:
 };
 
 } // namespace shiftr::theme
+

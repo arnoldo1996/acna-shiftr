@@ -14,9 +14,9 @@ positions, and route that movement into eight simultaneous effect layers.
 ## The Motion Console
 
 SHIFTR 0.4 introduces a new interface built around a horizontal **lane deck**, a wide motion
-canvas, a compact sequence strip, and a parameter-strip inspector. The visual language is ACNA's
-own: deep pine-ink surfaces, acid-lime and aqua accents, chamfered console plates, diamond curve
-nodes and segmented meters. No third-party UI assets are used.
+canvas, a compact sequence strip, and a parameter-strip inspector. The visual language is Brand
+System V1: obsidian and carbon surfaces, restrained copper, warm-silver rules, chamfered console
+plates, diamond curve nodes and segmented meters. No third-party UI assets are used.
 
 | Region | What it does |
 |---|---|
@@ -52,10 +52,9 @@ and category filtering.
 
 ![Patch library](docs/images/library.png)
 
-**Colour options** — six accent palettes (Lime, Aqua, Mint, Violet, Ice, Rose) and a per-lane
-colour override, applied live to curves, steps, strips and meters.
-
-![Aqua accent](docs/images/palette-aqua.png)
+**Colour options** — Brand System V1 Light, Dark and Technical environments plus six accent
+families (Copper, Teal, Lime, Violet, Ice, Rose), and a per-lane colour override. Switch
+environments with Ctrl+Shift+T; accents apply live to curves, steps, strips and meters.
 
 ---
 
@@ -104,11 +103,11 @@ dist\ACNA_SHIFTR_0.4.0_Setup.exe
 | What | Where |
 |------|-------|
 | VST3 | `C:\Program Files\Common Files\VST3\ACNA SHIFTR.vst3` |
-| Standalone | `C:\Program Files\ACNA AUDIO\ACNA SHIFTR\` |
+| Standalone | `C:\Program Files\ACNA Audio\ACNA SHIFTR\` |
 | Start menu | ACNA AUDIO → ACNA SHIFTR (app, manual, uninstall) |
 
 The installer requests administrator rights because the VST3 folder is shared. It registers an
-uninstaller in Windows Settings → Apps. User presets in `%APPDATA%\ACNA\SHIFTR` are left alone on
+uninstaller in Windows Settings → Apps. User presets in `Documents\ACNA Audio\SHIFTR` are left alone on
 uninstall.
 
 Prefer a manual copy? Use `dist\ACNA_SHIFTR_0.4.0_Windows_x64.zip`, or copy
@@ -170,7 +169,7 @@ Both suites pass on the current build.
 | Make a step's curve unique | Right-click the curve → *Make unique shape for this step* |
 | Colours | Swatch button left of the shape selector |
 
-Presets live in `%APPDATA%\ACNA\SHIFTR\Presets\`.
+Presets live in `Documents\ACNA Audio\SHIFTR\Presets`.
 
 ---
 

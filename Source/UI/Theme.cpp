@@ -99,6 +99,11 @@ void drawChip (juce::Graphics& g, juce::Rectangle<int> bounds, const juce::Strin
 ShiftrLnf::ShiftrLnf()
     : LookAndFeel_V4 (getDarkColourScheme())
 {
+    refreshColours();
+}
+
+void ShiftrLnf::refreshColours()
+{
     setColour (juce::ResizableWindow::backgroundColourId, bg);
     setColour (juce::DocumentWindow::textColourId, text);
 

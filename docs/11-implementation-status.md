@@ -82,8 +82,8 @@ and full user-preset save → reload → delete.
 | Shape editing | Click to add, drag to move, double-click to delete, right-click for segment type / make unique |
 | Step editing | Right-click a step for level, probability, ratchet, shape, clear |
 
-Presets have the `.shiftr` extension and live in `%APPDATA%\ACNA\SHIFTR\Presets\`
-(macOS: `~/Library/Application Support/ACNA/SHIFTR/Presets/`). Legacy `.shiptr` files still load.
+Presets have the `.shiftr` extension and live in `Documents\ACNA Audio\SHIFTR\Presets`
+(macOS: `~/Documents/ACNA Audio/SHIFTR/Presets/`). Legacy `.shiptr` files still load.
 
 QA hooks: `SHIFTR_OPEN_BROWSER=1` opens the library on launch; `SHIFTR_ACCENT=0..5` forces a palette;
 `SHIFTR_SNAPSHOT=<path>` renders the editor to a PNG (used for the README screenshots).

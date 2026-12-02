@@ -152,8 +152,8 @@ Requirements:
 
 | OS | Path |
 |----|------|
-| Windows | `%APPDATA%\ACNA\SHIFTR\` |
-| macOS | `~/Library/Application Support/ACNA/SHIFTR/` |
+| Windows | `Documents\ACNA Audio\SHIFTR` |
+| macOS | `~/Documents/ACNA Audio/SHIFTR/` |
 
 ```
 SHIFTR/

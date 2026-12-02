@@ -8,16 +8,16 @@ Unicode true
 
 !define PRODUCT_NAME          "ACNA SHIFTR"
 !define PRODUCT_VERSION       "0.4.0"
-!define PRODUCT_PUBLISHER     "ACNA AUDIO"
+!define PRODUCT_PUBLISHER     "ACNA Audio"
 !define PRODUCT_WEB_SITE      "https://acna.audio"
 !define PRODUCT_EXE           "ACNA SHIFTR.exe"
 !define VST3_BUNDLE           "ACNA SHIFTR.vst3"
 !define UNINSTALL_KEY         "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
 
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
-BrandingText "ACNA AUDIO"
+BrandingText "ACNA Audio"
 OutFile "..\dist\ACNA_SHIFTR_${PRODUCT_VERSION}_Setup.exe"
-InstallDir "$PROGRAMFILES64\ACNA AUDIO\${PRODUCT_NAME}"
+InstallDir "$PROGRAMFILES64\ACNA Audio\${PRODUCT_NAME}"
 InstallDirRegKey HKLM "${UNINSTALL_KEY}" "InstallLocation"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
@@ -34,6 +34,10 @@ VIAddVersionKey "LegalCopyright"  "Copyright (c) 2026 ACNA Audio"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${PRODUCT_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch ${PRODUCT_NAME}"
+Icon "..\Assets\acna-audio.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "..\Assets\acna-wizard.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_BITMAP "..\Assets\acna-header.bmp"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -53,9 +57,9 @@ Section "Application" SecApplication
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  CreateDirectory "$SMPROGRAMS\ACNA AUDIO"
-  CreateShortcut "$SMPROGRAMS\ACNA AUDIO\${PRODUCT_NAME}.lnk" "$INSTDIR\${PRODUCT_EXE}"
-  CreateShortcut "$SMPROGRAMS\ACNA AUDIO\Uninstall ${PRODUCT_NAME}.lnk" "$INSTDIR\Uninstall.exe"
+  CreateDirectory "$SMPROGRAMS\ACNA Audio"
+  CreateShortcut "$SMPROGRAMS\ACNA Audio\${PRODUCT_NAME}.lnk" "$INSTDIR\${PRODUCT_EXE}"
+  CreateShortcut "$SMPROGRAMS\ACNA Audio\Uninstall ${PRODUCT_NAME}.lnk" "$INSTDIR\Uninstall.exe"
   CreateShortcut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\${PRODUCT_EXE}"
 
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName"     "${PRODUCT_NAME}"
@@ -89,10 +93,11 @@ Section "Uninstall"
 
   RMDir /r "$COMMONFILES64\VST3\${VST3_BUNDLE}"
 
-  Delete "$SMPROGRAMS\ACNA AUDIO\${PRODUCT_NAME}.lnk"
-  Delete "$SMPROGRAMS\ACNA AUDIO\Uninstall ${PRODUCT_NAME}.lnk"
-  RMDir "$SMPROGRAMS\ACNA AUDIO"
+  Delete "$SMPROGRAMS\ACNA Audio\${PRODUCT_NAME}.lnk"
+  Delete "$SMPROGRAMS\ACNA Audio\Uninstall ${PRODUCT_NAME}.lnk"
+  RMDir "$SMPROGRAMS\ACNA Audio"
   Delete "$DESKTOP\${PRODUCT_NAME}.lnk"
 
   DeleteRegKey HKLM "${UNINSTALL_KEY}"
 SectionEnd
+

@@ -1,6 +1,7 @@
 #include "UI/TopBar.h"
 #include "UI/Theme.h"
 #include "Plugin/PluginProcessor.h"
+#include "AcnaBrand.h"
 
 namespace shiftr
 {
@@ -66,17 +67,14 @@ void TopBar::paint (juce::Graphics& g)
     const int W = getWidth();
 
     // brand block
-    g.setColour (theme::accent);
-    g.fillRect (16, 14, 4, 36);
-    g.setColour (theme::accent);
-    g.setFont (theme::titleFont (8.5f));
-    g.drawText ("ACNA", 28, 11, 150, 11, juce::Justification::centredLeft, false);
+    acna::brand::drawMark (g, juce::Rectangle<float> (16.0f, 10.0f, 18.0f, 18.0f),
+                           theme::text, theme::accent);
     g.setColour (theme::text);
     g.setFont (theme::titleFont (22.0f));
-    g.drawText ("SHIFTR", 28, 20, 190, 26, juce::Justification::centredLeft, false);
+    g.drawText ("SHIFTR", 42, 20, 190, 26, juce::Justification::centredLeft, false);
     g.setColour (theme::textOff);
     g.setFont (theme::titleFont (7.5f));
-    g.drawText ("MOTION CONSOLE", 29, 46, 190, 10, juce::Justification::centredLeft, false);
+    g.drawText ("MOTION CONSOLE", 43, 46, 190, 10, juce::Justification::centredLeft, false);
 
     // preset block
     const int px = 246;
